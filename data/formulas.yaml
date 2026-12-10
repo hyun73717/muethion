@@ -1,0 +1,54 @@
+# 공식 라이브러리. expression은 계산 도구에 그대로 넣을 수 있는 형태다.
+# 변수 이름은 예시이며, 실제 계산 때는 장면에 저장된 이름으로 바꿔 쓴다.
+formulas:
+  - id: circle_area
+    name: 원의 넓이
+    expression: pi * r^2
+    variables: {r: 반지름}
+    concept: circle_area
+  - id: spherical_cap_volume
+    name: 구의 일부(그릇 모양) 부피
+    expression: pi * h * (3 * a^2 + h^2) / 6
+    variables: {a: 그릇 입구의 반지름, h: 깊이}
+    concept: spherical_cap
+  - id: paraboloid_volume
+    name: 포물면(접시 모양) 구덩이 부피
+    expression: pi * a^2 * h / 2
+    variables: {a: 입구의 반지름, h: 깊이}
+    concept: solid_volume
+  - id: cone_volume
+    name: 원뿔 부피(깔때기 모양 구덩이)
+    expression: pi * a^2 * h / 3
+    variables: {a: 입구의 반지름, h: 깊이}
+    concept: solid_volume
+  - id: mass_from_density
+    name: 밀도로 질량 구하기
+    expression: rho * V
+    variables: {rho: 밀도, V: 부피}
+    concept: density_mass
+  - id: potential_energy
+    name: 위치에너지(들어 올리는 데 드는 에너지)
+    expression: m * g * h
+    variables: {m: 질량, h: 들어 올리는 높이}
+    concept: work_energy
+  - id: kinetic_energy
+    name: 운동에너지
+    expression: m * v^2 / 2
+    variables: {m: 질량, v: 속력}
+    concept: kinetic_energy
+  - id: launch_speed_for_range
+    name: 45도로 던져 거리 R까지 날리기 위한 속력(공기 저항 무시)
+    expression: sqrt(g * R)
+    variables: {R: 수평 비거리}
+    concept: projectile_motion
+  - id: projectile_range
+    name: 포물선 운동의 수평 비거리(공기 저항 무시)
+    expression: v^2 * sin(2 * theta) / g
+    variables: {v: 처음 속력, theta: 발사 각도}
+    concept: projectile_motion
+  - id: tnt_equivalent
+    name: TNT 환산(1 t TNT = 4.184e9 J)
+    expression: E
+    variables: {E: 에너지}
+    concept: energy_comparison
+    note: 계산 도구에 unit을 "tTNT" 또는 "ktTNT" 로 주면 TNT 톤으로 환산된다.

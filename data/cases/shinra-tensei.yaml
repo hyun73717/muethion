@@ -1,0 +1,53 @@
+# 사례 파일 형식 (모든 사례가 같은 형식을 따른다. 경제·확률 사례도 같은 틀로 추가한다.)
+# - scene: 사용자에게 보여 주는 장면 설명
+# - reference_objects: 크기를 추정할 때 자로 삼을 수 있는 것
+# - targets: 이 장면에서 구할 수 있는 것. levels는 어느 수준까지 다룰지
+# - tutor_notes: AI만 보는 풀이 방향(답이 아니라 순서). 사용자에게 그대로 읽어 주지 않는다
+# - reference_solution: 자체 점검용 예시 추정과 계산 순서. 정답이 아니라 "한 가지 그럴듯한 풀이"다
+id: shinra-tensei
+title: 신라천정으로 나뭇잎 마을 파괴
+source: {kind: fiction, work: 나루토}
+difficulty: 심화
+domains: [geometry, physics]
+concepts: [scale_estimation, circle_area, spherical_cap, density_mass, work_energy, kinetic_energy, projectile_motion, energy_comparison]
+scene: >
+  한 인물이 마을 한가운데 떠서 주변의 모든 것을 바깥으로 밀어내는 기술을 쓴다.
+  마을이 통째로 날아가고 거대한 그릇 모양의 구덩이가 남는다. 구덩이 가장자리에는
+  3층 정도 되는 건물 몇 채가 남아 있고, 구덩이 바닥에서는 인물들이 싸우고 있다.
+reference_objects:
+  - {name: 남은 3층 건물, typical: "10 m", rationale: "한 층 약 3~3.5 m"}
+  - {name: 사람 키, typical: "1.7 m", rationale: "성인 평균 키 근처"}
+targets:
+  - {id: diameter, label: 구덩이 지름, levels: [초등, 중등, 고등, 성인]}
+  - {id: area, label: 구덩이 입구 넓이, levels: [초등, 중등, 고등, 성인]}
+  - {id: depth, label: 구덩이 깊이, levels: [중등, 고등, 성인]}
+  - {id: volume, label: 파인 부피, levels: [중등, 고등, 성인]}
+  - {id: mass, label: 날아간 질량, levels: [중등, 고등, 성인]}
+  - {id: energy, label: 날려 보내는 데 필요한 에너지, levels: [고등, 성인]}
+  - {id: debris, label: 파편 크기 분포와 비거리, levels: [성인]}
+tutor_notes:
+  - 남은 건물 높이를 자로 삼아, 그림에서 구덩이 지름이 건물 몇 개 높이인지 세게 한다.
+  - 지름에서 반지름, 반지름에서 입구 넓이로 간다. 지름을 바로 제곱하는 실수를 살핀다.
+  - 바닥에서 싸우는 사람의 크기와 가장자리까지의 높이를 비교해 깊이를 잡게 한다.
+  - 그릇 모양을 어떤 입체로 볼지(구의 일부, 포물면, 원뿔) 고르게 하고, 선택에 따라 부피가 얼마나 달라지는지 비교하게 한다.
+  - 흙과 건물 잔해를 합친 평균 밀도를 근거와 함께 추정하게 한다(물 1 t/m³ 와 비교).
+  - 에너지는 두 단계로 나눈다. 구덩이 밖으로 들어 올리는 위치에너지, 그리고 멀리 날려 보내는 운동에너지.
+  - 마지막에 TNT 톤으로 바꿔 감을 잡게 한다.
+reference_solution:
+  note: 예시 추정이다. 사용자의 추정이 달라도 근거가 타당하면 맞는 풀이다.
+  inputs:
+    - {name: H_bldg, value: "10 m", rationale: "3층 건물"}
+    - {name: n_bldg, value: "50", rationale: "그림에서 지름이 건물 높이의 약 50배"}
+    - {name: h, value: "50 m", rationale: "바닥의 사람 크기 대비 가장자리 높이"}
+    - {name: rho, value: "1.8 t/m^3", rationale: "흙(1.5~2.0 t/m³)과 잔해의 평균"}
+    - {name: R_throw, value: "500 m", rationale: "파편이 구덩이 밖 수백 m까지 날아감"}
+  steps:
+    - {store_as: D, expression: "n_bldg * H_bldg", unit: m}
+    - {store_as: a, expression: "D / 2", unit: m}
+    - {store_as: A, expression: "pi * a^2", unit: "m^2"}
+    - {store_as: V, expression: "pi * h * (3 * a^2 + h^2) / 6", unit: "m^3"}
+    - {store_as: M, expression: "rho * V", unit: kg}
+    - {store_as: E_lift, expression: "M * g * h / 2", unit: J}
+    - {store_as: E_throw, expression: "M * g * R_throw / 2", unit: J}
+    - {store_as: E_total, expression: "E_lift + E_throw", unit: J}
+    - {store_as: E_tnt, expression: "E_total", unit: ktTNT}

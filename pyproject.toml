@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "muethion"
+version = "0.0.1"
+description = "궁금증을 수학으로: 힌트로 함께 푸는 수학 학습 도구 (0단계 지침 실험)"
+requires-python = ">=3.10"
+dependencies = [
+  "anthropic>=2.19",
+  "sympy>=1.13",
+  "numpy>=1.26",
+  "pint>=0.24",
+  "pyyaml>=6",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+
+[project.scripts]
+muethion = "muethion.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+muethion = ["py.typed"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

@@ -1,0 +1,72 @@
+# 개념 지도 초안 (0단계: 신라천정 풀이에 필요한 개념만)
+# - 개념은 나라와 무관하게 하나의 그래프로 만든다.
+# - 각국 교육과정은 curriculum 꼬리표로 붙인다. 학년 표기는 대략적인 초안이며 검증이 필요하다.
+# - prereqs: 이 개념을 이해하기 위해 먼저 알아야 하는 개념 id
+version: 0
+concepts:
+  - id: arithmetic
+    name: {ko: 사칙연산, en: Arithmetic}
+    prereqs: []
+    foundational: true   # 기초 산수: 탑다운 예외, 익혀야 하는 영역
+    curriculum: {kr: 초1-4}
+  - id: decimals_scientific
+    name: {ko: 소수와 큰 수(지수 표기), en: Decimals and scientific notation}
+    prereqs: [arithmetic]
+    foundational: true
+    curriculum: {kr: 초4-중1}
+  - id: ratio_proportion
+    name: {ko: 비와 비례식, en: Ratio and proportion}
+    prereqs: [arithmetic]
+    curriculum: {kr: 초6}
+  - id: scale_estimation
+    name: {ko: 축척과 기준 물체로 크기 추정, en: Scale estimation}
+    prereqs: [ratio_proportion]
+    curriculum: {kr: 초6}
+  - id: unit_conversion
+    name: {ko: 단위와 단위 환산, en: Units and conversion}
+    prereqs: [decimals_scientific, ratio_proportion]
+    curriculum: {kr: 초3-중1}
+  - id: circle_area
+    name: {ko: 원의 넓이, en: Area of a circle}
+    prereqs: [arithmetic]
+    curriculum: {kr: 초6}
+  - id: powers
+    name: {ko: 거듭제곱, en: Powers}
+    prereqs: [arithmetic]
+    curriculum: {kr: 중1}
+  - id: solid_volume
+    name: {ko: 입체의 부피(기둥·뿔·구), en: Volume of solids}
+    prereqs: [circle_area, powers]
+    curriculum: {kr: 중1}
+  - id: spherical_cap
+    name: {ko: 구의 일부(그릇 모양) 부피, en: Spherical cap volume}
+    prereqs: [solid_volume]
+    curriculum: {kr: 고(적분 응용)}
+  - id: density_mass
+    name: {ko: 밀도와 질량, en: Density and mass}
+    prereqs: [solid_volume, unit_conversion]
+    curriculum: {kr: 중1(과학)}
+  - id: force_weight
+    name: {ko: 힘과 무게, en: Force and weight}
+    prereqs: [density_mass]
+    curriculum: {kr: 중1(과학)}
+  - id: work_energy
+    name: {ko: 일과 위치에너지, en: Work and potential energy}
+    prereqs: [force_weight]
+    curriculum: {kr: 중3(과학)}
+  - id: kinetic_energy
+    name: {ko: 운동에너지, en: Kinetic energy}
+    prereqs: [work_energy, powers]
+    curriculum: {kr: 중3(과학)}
+  - id: trig_ratio
+    name: {ko: 삼각비, en: Trigonometric ratios}
+    prereqs: [ratio_proportion]
+    curriculum: {kr: 중3}
+  - id: projectile_motion
+    name: {ko: 포물선 운동, en: Projectile motion}
+    prereqs: [kinetic_energy, trig_ratio]
+    curriculum: {kr: 고(물리학)}
+  - id: energy_comparison
+    name: {ko: 에너지 크기 비교(TNT 환산), en: Comparing energies}
+    prereqs: [work_energy, unit_conversion]
+    curriculum: {kr: 중3}
