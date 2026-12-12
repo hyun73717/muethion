@@ -1,0 +1,66 @@
+id: ace-fire
+title: 에이스가 불로 배들을 격파
+source: {kind: fiction, work: 원피스}
+difficulty: 중급
+domains: [physics, measurement]
+concepts: [solid_volume, density_mass, heat_energy, unit_conversion, energy_comparison]
+scene: >
+  바다 위에 나무 배 다섯 척이 늘어서 있다. 한 인물이 주먹에서 거대한 불길을 뿜어
+  배들을 한꺼번에 불태운다. 나무 배를 불이 붙는 온도까지 데우려면 열이 얼마나 필요할까?
+reference_objects:
+  - {name: 범선 한 척의 길이, typical: "30 m", rationale: "그림 속 사람 키와 비교"}
+  - {name: 나무 밀도, typical: "0.6 t/m³", rationale: "물에 뜨는 나무(참나무는 0.7 정도)"}
+  - {name: 나무에 불이 붙는 온도, typical: "약 300 °C", rationale: "목재 착화점은 대략 250~300 °C"}
+targets:
+  - {id: wood_volume, label: 배 한 척의 나무 부피, levels: [초등, 중등, 고등, 성인]}
+  - {id: mass, label: 나무 질량, levels: [중등, 고등, 성인]}
+  - {id: heat, label: 불붙는 온도까지 데우는 열, levels: [중등, 고등, 성인]}
+  - {id: compare, label: 휘발유·전기요금과 비교, levels: [고등, 성인]}
+tutor_notes:
+  - 배를 통나무 덩어리로 보지 않게 한다. 껍데기(선체)와 갑판만 나무라면 부피는 겉넓이 × 두께.
+  - 질량 = 밀도 × 부피. 나무가 물보다 가벼운 이유와 연결한다.
+  - 열 = 질량 × 비열 × 온도 차. 비열이 무엇인지 "같은 불로 물과 쇠를 데우면?" 질문으로 연다.
+  - J 단위는 너무 커서 감이 없으니 kWh(전기요금), 휘발유 리터로 바꿔 보게 한다(단위 환산).
+variables:
+  - {name: A_hull, label: 선체와 갑판 겉넓이}
+  - {name: t_wood, label: 나무 두께}
+  - {name: V_wood, label: 한 척의 나무 부피}
+  - {name: rho_wood, label: 나무 밀도}
+  - {name: m_ship, label: 한 척의 나무 질량}
+  - {name: c_wood, label: 나무 비열}
+  - {name: dT, label: 올려야 하는 온도}
+  - {name: n_ships, label: 배 수}
+  - {name: Q_total, label: 필요한 열}
+  - {name: e_gasoline, label: 휘발유 1 L의 에너지}
+  - {name: L_gasoline, label: 같은 열을 내는 휘발유 양}
+visual:
+  kind: heat
+  bind: {mass: m_ship, ships: n_ships, energy: Q_total}
+  show: [V_wood, m_ship, Q_total, L_gasoline]
+sliders:
+  - {name: n_ships, min: 1, max: 20, step: 1, unit: ""}
+  - {name: t_wood, min: 0.05, max: 0.5, step: 0.05, unit: m}
+  - {name: dT, min: 100, max: 600, step: 10, unit: K}
+reference_solution:
+  note: 예시 추정이다. 불이 붙은 뒤 타면서 내는 열은 따지지 않는다.
+  inputs:
+    - {name: A_hull, value: "400 m^2", label: 선체와 갑판 겉넓이, rationale: "길이 30 m, 폭 8 m 배의 바닥·옆면·갑판"}
+    - {name: t_wood, value: "0.1 m", label: 나무 두께, rationale: "두꺼운 판자"}
+    - {name: rho_wood, value: "0.6 t/m^3", label: 나무 밀도, rationale: "물에 뜨는 나무"}
+    - {name: c_wood, value: "1700 J/(kg*K)", label: 나무 비열, rationale: "마른 나무는 대략 1.2~2.3 kJ/(kg·K)"}
+    - {name: dT, value: "280 K", label: 올려야 하는 온도, rationale: "20 °C → 300 °C"}
+    - {name: n_ships, value: "5", label: 배 수, rationale: "장면에서 셈"}
+    - {name: e_gasoline, value: "34 MJ/L", label: 휘발유 1 L의 에너지, rationale: "휘발유는 약 32~35 MJ/L"}
+  steps:
+    - {store_as: V_wood, expression: "A_hull * t_wood", unit: "m^3"}
+    - {store_as: m_ship, expression: "rho_wood * V_wood", unit: kg}
+    - {store_as: Q_ship, expression: "m_ship * c_wood * dT", unit: J}
+    - {store_as: Q_total, expression: "n_ships * Q_ship", unit: J}
+    - {store_as: Q_kWh, expression: "Q_total", unit: kWh}
+    - {store_as: L_gasoline, expression: "Q_total / e_gasoline", unit: L}
+  checks:
+    - {name: V_wood, value: 40, unit: "m^3"}
+    - {name: m_ship, value: 24000, unit: kg}
+    - {name: Q_total, value: 5.712e10, unit: J}
+    - {name: Q_kWh, value: 15866.7, unit: kWh}
+    - {name: L_gasoline, value: 1680, unit: L}

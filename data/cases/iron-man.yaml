@@ -1,0 +1,68 @@
+id: iron-man
+title: 아이언맨이 날기 위한 추진력
+source: {kind: fiction, work: 아이언맨}
+difficulty: 중급
+domains: [physics]
+concepts: [force_weight, newtons_second_law, air_drag, power]
+scene: >
+  금속 슈트를 입은 사람이 손바닥과 발바닥의 분사구로 땅을 박차고 솟아오른다.
+  공중에 멈춰 떠 있다가, 빠르게 위로 가속하고, 마지막에는 일정한 속력으로 하늘을 가른다.
+  분사구는 얼마나 센 힘을 내야 할까?
+reference_objects:
+  - {name: 성인 몸무게, typical: "80 kg", rationale: "키 큰 성인 남성"}
+  - {name: 금속 슈트, typical: "100 kg 안팎", rationale: "전신 금속 갑옷(약 25 kg)보다 훨씬 두껍고 장비가 많음"}
+  - {name: 사람 정면 넓이, typical: "0.7 m²", rationale: "키 1.8 m × 어깨 폭 0.4 m 정도"}
+targets:
+  - {id: hover, label: 떠 있기 위한 힘, levels: [초등, 중등, 고등, 성인]}
+  - {id: accel, label: 위로 가속하기 위한 힘, levels: [중등, 고등, 성인]}
+  - {id: drag, label: 빠르게 날 때 공기 저항, levels: [고등, 성인]}
+  - {id: power, label: 필요한 출력(자동차와 비교), levels: [고등, 성인]}
+tutor_notes:
+  - 떠 있으려면 위로 미는 힘 = 무게. 무게가 질량과 어떻게 다른지부터 확인한다.
+  - 가속하려면 무게보다 얼마나 더 밀어야 하는지 F = m a 로 조립하게 한다.
+  - 공기 저항은 속력의 제곱에 비례한다는 것을 "두 배 빠르면 몇 배?" 질문으로 느끼게 한다.
+  - 출력 = 힘 × 속력. 자동차 엔진(약 100 kW)과 비교해 감을 잡게 한다.
+variables:
+  - {name: m_body, label: 사람 질량}
+  - {name: m_suit, label: 슈트 질량}
+  - {name: m_total, label: 전체 질량}
+  - {name: W, label: 무게}
+  - {name: a_up, label: 위로 가속도}
+  - {name: F_accel, label: 가속에 필요한 추진력}
+  - {name: v_climb, label: 상승 속력}
+  - {name: rho_air, label: 공기 밀도}
+  - {name: Cd, label: 항력 계수}
+  - {name: A_front, label: 정면 넓이}
+  - {name: F_drag, label: 공기 저항}
+  - {name: F_cruise, label: 일정 속력 상승 추진력}
+  - {name: P_cruise, label: 필요한 출력}
+visual:
+  kind: ascent
+  bind: {mass: m_total, thrust: F_accel, rho: rho_air, cd: Cd, area: A_front, v_target: v_climb}
+  show: [W, F_accel, F_drag, P_cruise]
+sliders:
+  - {name: m_suit, min: 20, max: 300, step: 10, unit: kg}
+  - {name: a_up, min: 0, max: 30, step: 1, unit: m/s^2}
+  - {name: v_climb, min: 10, max: 300, step: 10, unit: m/s}
+reference_solution:
+  note: 예시 추정이다.
+  inputs:
+    - {name: m_body, value: "80 kg", label: 사람 질량, rationale: "성인"}
+    - {name: m_suit, value: "100 kg", label: 슈트 질량, rationale: "두꺼운 금속 슈트"}
+    - {name: a_up, value: "10 m/s^2", label: 위로 가속도, rationale: "약 1g로 가속"}
+    - {name: v_climb, value: "100 m/s", label: 상승 속력, rationale: "시속 360 km"}
+    - {name: rho_air, value: "1.2 kg/m^3", label: 공기 밀도, rationale: "해수면 공기"}
+    - {name: Cd, value: "1.0", label: 항력 계수, rationale: "서 있는 사람 모양"}
+    - {name: A_front, value: "0.7 m^2", label: 정면 넓이, rationale: "1.8 m × 0.4 m"}
+  steps:
+    - {store_as: m_total, expression: "m_body + m_suit", unit: kg}
+    - {store_as: W, expression: "m_total * g", unit: N}
+    - {store_as: F_accel, expression: "m_total * (g + a_up)", unit: N}
+    - {store_as: F_drag, expression: "rho_air * Cd * A_front * v_climb^2 / 2", unit: N}
+    - {store_as: F_cruise, expression: "W + F_drag", unit: N}
+    - {store_as: P_cruise, expression: "F_cruise * v_climb", unit: kW}
+  checks:
+    - {name: W, value: 1765.2, unit: N}
+    - {name: F_accel, value: 3565.2, unit: N}
+    - {name: F_drag, value: 4200, unit: N}
+    - {name: P_cruise, value: 596.52, unit: kW}

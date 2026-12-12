@@ -13,6 +13,7 @@ from datetime import datetime
 from pathlib import Path
 
 from . import calc, data
+from .reference import apply_reference, check_reference
 from .session import Scene
 from .tutor import DEFAULT_MODEL, LEVELS, Tutor
 
@@ -43,14 +44,18 @@ def run_reference(case_id: str) -> int:
     case = data.load_case(case_id)
     ref = case["reference_solution"]
     scene = Scene(case_id=case_id)
+    apply_reference(scene, case)
     print(f"# {case['title']} — 기준 풀이 ({ref.get('note', '')})\n")
-    for i in ref["inputs"]:
-        scene.set_input(i["name"], i["value"], i.get("label", ""), i.get("rationale", ""))
-        print(f"  가정  {i['name']} = {i['value']}   ({i.get('rationale', '')})")
-    for st in ref["steps"]:
-        out = scene.calculate(st["expression"], st.get("unit"), st["store_as"])
-        print(f"  계산  {st['store_as']} = {st['expression']}  →  {out['display']}")
-    return 0
+    for i in scene.inputs.values():
+        print(f"  가정  {i.name} = {i.value}   ({i.rationale})")
+    for d in scene.derived.values():
+        print(f"  계산  {d.name} = {d.expression}  →  {d.display}")
+    checks = check_reference(case)
+    bad = [c for c in checks if not c["ok"]]
+    print(f"\n  손 계산 검증: {len(checks) - len(bad)}/{len(checks)} 통과")
+    for c in bad:
+        print(f"   ! {c['name']}: 기대 {c['expected']} {c['unit']}, 계산 {c['got']:.6g}")
+    return 1 if bad else 0
 
 
 def save_scene(scene: Scene) -> Path:

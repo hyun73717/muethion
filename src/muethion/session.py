@@ -73,7 +73,7 @@ class Scene:
         )
         changes = self.recompute()
         self._log("set_input", name=name, value=value, source=source)
-        return {"name": name, "value": calc.format_quantity(q), "recomputed": changes}
+        return {"name": name, "value": calc.format_quantity(q, show_unit=True), "recomputed": changes}
 
     def variables(self) -> dict:
         out = {n: i.quantity() for n, i in self.inputs.items()}
@@ -122,7 +122,7 @@ class Scene:
                 continue
             values[d.name] = q
             shown = q.to(d.unit) if d.unit else q
-            display = calc.format_quantity(shown)
+            display = calc.format_quantity(shown, show_unit=bool(d.unit))
             if display != d.display:
                 changes.append({"name": d.name, "before": d.display, "after": display})
             d.display = display

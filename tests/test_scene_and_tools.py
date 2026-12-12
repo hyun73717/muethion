@@ -91,3 +91,33 @@ def test_every_formula_parses_and_concepts_exist():
     for c in data.list_cases():
         for cid in data.load_case(c["id"]).get("concepts", []):
             assert cid in cmap.by_id
+
+
+@pytest.mark.parametrize("case_id", [c["id"] for c in data.list_cases()])
+def test_every_case_reference_passes_hand_checks(case_id):
+    """1단계 완료 기준: 사례의 모든 숫자가 계산 도구 검증을 통과한다."""
+    from muethion.reference import check_reference
+
+    case = data.load_case(case_id)
+    checks = check_reference(case)
+    assert checks, "checks가 비어 있습니다"
+    assert all(c["ok"] for c in checks), [c for c in checks if not c["ok"]]
+    # 시각화·슬라이더가 가리키는 이름은 기준 풀이 안에 있어야 한다
+    s = Scene()
+    from muethion.reference import apply_reference
+
+    apply_reference(s, case)
+    names = set(s.inputs) | set(s.derived)
+    assert set(case["visual"]["bind"].values()) <= names
+    assert set(case["visual"].get("show", [])) <= names
+    assert {sl["name"] for sl in case.get("sliders", [])} <= set(s.inputs)
+
+
+def test_apply_reference_keeps_user_values():
+    from muethion.reference import apply_reference
+
+    s = Scene()
+    s.set_input("theta", "45 deg", source="user")
+    apply_reference(s, data.load_case("cannon"))
+    assert s.inputs["theta"].value == "45 deg"
+    assert s.variables()["R"].to("m").magnitude == pytest.approx(10000 / 9.80665)

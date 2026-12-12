@@ -1,0 +1,59 @@
+id: cannon
+title: 대포로 목표 맞히기
+source: {kind: real}
+difficulty: 입문
+domains: [trigonometry, physics]
+concepts: [trig_ratio, quadratic_function, projectile_motion]
+scene: >
+  성벽 위의 대포가 평지 건너편의 목표를 노린다. 포탄이 나가는 속력은 정해져 있고,
+  포신의 각도만 바꿀 수 있다. 몇 도로 쏘아야 목표에 맞을까? 얼마나 높이, 얼마나 오래 날까?
+  (성벽 높이와 공기 저항은 처음에는 무시하고, 익숙해지면 하나씩 더한다.)
+reference_objects:
+  - {name: 옛 대포의 포구 속력, typical: "100~500 m/s", rationale: "화약 대포는 대략 수백 m/s"}
+  - {name: 목표까지 거리, typical: "800 m", rationale: "문제에서 주어짐"}
+targets:
+  - {id: range, label: 정해진 각도에서 날아가는 거리, levels: [초등, 중등, 고등, 성인]}
+  - {id: height, label: 최고 높이, levels: [중등, 고등, 성인]}
+  - {id: time, label: 비행 시간, levels: [중등, 고등, 성인]}
+  - {id: aim, label: 목표를 맞히는 각도, levels: [고등, 성인]}
+  - {id: drag, label: 공기 저항이 있으면 얼마나 짧아지나, levels: [성인]}
+tutor_notes:
+  - 속력을 수평과 수직으로 나누는 것부터(삼각비). 초등은 그림과 비례로 대신한다.
+  - 수직 방향만 보면 위로 던진 공과 같다. 올라갔다 내려오는 시간을 먼저 구하게 한다.
+  - 비행 시간 × 수평 속력 = 거리. 공식을 외우게 하지 말고 이렇게 조립하게 한다.
+  - 각도를 바꿔 가며 거리가 언제 가장 큰지 예상하게 하고, 슬라이더로 확인하게 한다.
+  - 목표 각도는 거리 식을 거꾸로 푸는 문제다. 답이 두 개(낮은 각, 높은 각)인 이유를 묻는다.
+variables:
+  - {name: v0, label: 포구 속력}
+  - {name: theta, label: 발사 각도}
+  - {name: D_target, label: 목표까지 거리}
+  - {name: T_flight, label: 비행 시간}
+  - {name: R, label: 날아가는 거리}
+  - {name: H_max, label: 최고 높이}
+  - {name: theta_aim, label: 목표를 맞히는 낮은 각도}
+visual:
+  kind: projectile
+  bind: {v0: v0, theta: theta, target: D_target}
+  show: [R, H_max, T_flight]
+sliders:
+  - {name: theta, min: 5, max: 85, step: 1, unit: deg}
+  - {name: v0, min: 20, max: 200, step: 5, unit: m/s}
+  - {name: D_target, min: 100, max: 2000, step: 50, unit: m}
+reference_solution:
+  note: 공기 저항을 무시한 기본 풀이다.
+  inputs:
+    - {name: v0, value: "100 m/s", label: 포구 속력, rationale: "옛 대포 수준"}
+    - {name: theta, value: "30 deg", label: 발사 각도, rationale: "처음 쏴 보는 각도"}
+    - {name: D_target, value: "800 m", label: 목표까지 거리, rationale: "문제에서 주어짐"}
+  steps:
+    - {store_as: vx, expression: "v0 * cos(theta)", unit: m/s}
+    - {store_as: vy, expression: "v0 * sin(theta)", unit: m/s}
+    - {store_as: T_flight, expression: "2 * vy / g", unit: s}
+    - {store_as: R, expression: "vx * T_flight", unit: m}
+    - {store_as: H_max, expression: "vy^2 / (2 * g)", unit: m}
+    - {store_as: theta_aim, expression: "asin(g * D_target / v0^2) / 2", unit: deg}
+  checks:
+    - {name: T_flight, value: 10.197, unit: s}
+    - {name: R, value: 883.10, unit: m}
+    - {name: H_max, value: 127.47, unit: m}
+    - {name: theta_aim, value: 25.839, unit: deg}

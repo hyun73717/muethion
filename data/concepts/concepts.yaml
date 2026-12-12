@@ -1,4 +1,4 @@
-# 개념 지도 초안 (0단계: 신라천정 풀이에 필요한 개념만)
+# 개념 지도 초안 (예시 사례 4개에 필요한 개념만. 질문이 쌓일수록 넓힌다)
 # - 개념은 나라와 무관하게 하나의 그래프로 만든다.
 # - 각국 교육과정은 curriculum 꼬리표로 붙인다. 학년 표기는 대략적인 초안이며 검증이 필요하다.
 # - prereqs: 이 개념을 이해하기 위해 먼저 알아야 하는 개념 id
@@ -64,9 +64,42 @@ concepts:
     curriculum: {kr: 중3}
   - id: projectile_motion
     name: {ko: 포물선 운동, en: Projectile motion}
-    prereqs: [kinetic_energy, trig_ratio]
+    prereqs: [kinetic_energy, trig_ratio, quadratic_function, velocity_acceleration]
     curriculum: {kr: 고(물리학)}
   - id: energy_comparison
     name: {ko: 에너지 크기 비교(TNT 환산), en: Comparing energies}
     prereqs: [work_energy, unit_conversion]
     curriculum: {kr: 중3}
+  # ---- 1단계: 대포·아이언맨·에이스 사례에 필요한 개념 ----
+  - id: linear_equation
+    name: {ko: 일차방정식, en: Linear equations}
+    prereqs: [arithmetic]
+    curriculum: {kr: 중1}
+  - id: quadratic_function
+    name: {ko: 이차함수(포물선), en: Quadratic functions}
+    prereqs: [linear_equation, powers]
+    curriculum: {kr: 중3}
+  - id: velocity_acceleration
+    name: {ko: 속력과 가속도, en: Velocity and acceleration}
+    prereqs: [ratio_proportion, unit_conversion]
+    curriculum: {kr: 중2(과학)}
+  - id: newtons_second_law
+    name: {ko: 뉴턴 제2법칙(F = m a), en: "Newton's second law"}
+    prereqs: [force_weight, velocity_acceleration]
+    curriculum: {kr: 고(통합과학)}
+  - id: air_drag
+    name: {ko: 공기 저항, en: Air drag}
+    prereqs: [newtons_second_law, powers, density_mass]
+    curriculum: {kr: 고(물리학)}
+  - id: power
+    name: {ko: 일률(출력), en: Power}
+    prereqs: [work_energy, velocity_acceleration]
+    curriculum: {kr: 중3(과학)}
+  - id: temperature
+    name: {ko: 온도와 온도 차, en: Temperature}
+    prereqs: [arithmetic]
+    curriculum: {kr: 중2(과학)}
+  - id: heat_energy
+    name: {ko: 열과 비열, en: Heat and specific heat}
+    prereqs: [temperature, density_mass, work_energy]
+    curriculum: {kr: 중2(과학)}
