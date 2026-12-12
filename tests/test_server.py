@@ -19,7 +19,7 @@ def tool_use(id_, tool_name, **inp):
 @pytest.fixture
 def api():
     holder = {}
-    app = create_app(lambda: holder["client"])
+    app = create_app(lambda: holder["client"], provider="claude")
     return TestClient(app), holder
 
 
@@ -74,7 +74,7 @@ def test_missing_credentials_is_503():
     def no_creds():
         raise RuntimeError("no key")
 
-    c = TestClient(create_app(no_creds))
+    c = TestClient(create_app(no_creds, provider="claude"))
     sid = c.post("/api/sessions", json={}).json()["id"]
     assert c.post(f"/api/sessions/{sid}/messages", json={"text": "hi"}).status_code == 503
 

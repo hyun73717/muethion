@@ -24,7 +24,7 @@ class ScriptedClient:
         if isinstance(content, list) and content and content[0].get("type") == "tool_result":
             return NS(stop_reason="end_turn", content=[NS(type="text", text=(
                 "(오프라인 데모 응답) 지금까지 기록된 값을 확인했어요. "
-                "실제 힌트는 Claude에 연결하면 나옵니다. 왼쪽 슬라이더로 값을 바꿔 보세요."
+                "실제 힌트는 GPT(또는 Claude)에 연결하면 나옵니다. 왼쪽 슬라이더로 값을 바꿔 보세요."
             ))])
         self._n += 1
         return NS(stop_reason="tool_use", content=[NS(type="tool_use", id=f"demo{self._n}", name="scene_state", input={})])

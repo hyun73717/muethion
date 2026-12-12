@@ -2,7 +2,7 @@
 
     uvicorn muethion.server:app --reload       # 또는 muethion-server
 
-화면은 이 서버가 돌려주는 숫자(values)만 그린다. 슬라이더도 /inputs 로 값을 보내
+LLM은 MUETHION_LLM 으로 고른다(기본 openai, 또는 claude). 화면은 이 서버가 돌려주는 숫자(values)만 그린다. 슬라이더도 /inputs 로 값을 보내
 계산 검증층에서 다시 계산한 결과를 받아 재생한다.
 """
 
@@ -25,7 +25,8 @@ from pydantic import BaseModel, Field
 from . import calc, data
 from .reference import apply_reference
 from .session import Scene
-from .tutor import DEFAULT_MODEL, LEVELS, Tutor
+from .llm import credential_help, make_client, make_tutor, provider_from_env
+from .tutor import LEVELS
 
 WEB_DIST = data.REPO_ROOT / "web" / "dist"
 PUBLIC_CASE_KEYS = ("id", "title", "source", "difficulty", "domains", "concepts", "scene",
@@ -54,7 +55,7 @@ class Session:
     id: str
     scene: Scene
     case: dict | None
-    tutor: Tutor | None = None
+    tutor: Any = None
     lock: threading.Lock = field(default_factory=threading.Lock)
 
 
@@ -81,17 +82,17 @@ def scene_payload(scene: Scene, case: dict | None = None) -> dict:
     return {**scene.summary(), "values": values, "sliders": sliders, "level": scene.level, "case_id": scene.case_id}
 
 
-def default_client_factory() -> Any:
-    import anthropic
-
-    return anthropic.Anthropic()
-
-
-def create_app(client_factory: Callable[[], Any] = default_client_factory, model: str | None = None) -> FastAPI:
+def create_app(
+    client_factory: Callable[[], Any] | None = None,
+    provider: str | None = None,
+    model: str | None = None,
+) -> FastAPI:
+    """provider: "openai"(기본) 또는 "claude". client_factory를 주면 그 클라이언트를 쓴다(테스트·가짜 LLM)."""
     app = FastAPI(title="muethion", version="0.1.0")
     sessions: dict[str, Session] = {}
-    model = model or os.environ.get("MUETHION_MODEL", DEFAULT_MODEL)
-    web_search = os.environ.get("MUETHION_WEB_SEARCH") == "1"
+    provider = provider or provider_from_env()
+    factory = client_factory or (lambda: make_client(provider))
+    extra = {"web_search": os.environ.get("MUETHION_WEB_SEARCH") == "1"} if provider == "claude" else {}
 
     def get(sid: str) -> Session:
         if sid not in sessions:
@@ -100,7 +101,7 @@ def create_app(client_factory: Callable[[], Any] = default_client_factory, model
 
     @app.get("/api/health")
     def health() -> dict:
-        return {"ok": True, "model": model}
+        return {"ok": True, "provider": provider}
 
     @app.get("/api/cases")
     def cases() -> list[dict]:
@@ -156,17 +157,17 @@ def create_app(client_factory: Callable[[], Any] = default_client_factory, model
         with s.lock:
             if s.tutor is None:
                 try:
-                    client = client_factory()
+                    client = factory()
                 except Exception as exc:  # 자격 증명이 없을 때 등
-                    raise HTTPException(503, f"Claude에 연결할 수 없습니다: {exc}. `ant auth login` 또는 ANTHROPIC_API_KEY 설정이 필요합니다.") from exc
-                s.tutor = Tutor(client, s.scene, s.case, model=model, web_search=web_search)
+                    raise HTTPException(503, f"{provider} 에 연결할 수 없습니다: {exc}. {credential_help(provider)}") from exc
+                s.tutor = make_tutor(provider, client, s.scene, s.case, model=model, **extra)
             before = len(s.tutor.messages)
             try:
                 result = s.tutor.send(body.text, images)
             except Exception as exc:
                 del s.tutor.messages[before:]  # 실패한 턴은 대화 기록에서 뺀다
                 status = getattr(exc, "status_code", None)
-                raise HTTPException(status if isinstance(status, int) else 502, f"Claude 요청 실패: {exc}") from exc
+                raise HTTPException(status if isinstance(status, int) else 502, f"LLM 요청 실패: {exc}") from exc
         return {
             "text": result.text,
             "stop_reason": result.stop_reason,
@@ -230,7 +231,7 @@ def _make_default_app() -> FastAPI:
     if os.environ.get("MUETHION_FAKE_LLM") == "1":
         from .devtools import ScriptedClient
 
-        return create_app(ScriptedClient)
+        return create_app(ScriptedClient, provider="claude")  # 가짜 LLM은 Claude 응답 모양을 흉내 낸다
     return create_app()
 
 

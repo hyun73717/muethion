@@ -5,27 +5,74 @@
 
 ![신라천정 사례 화면](docs/screenshot.png)
 
-## 빠른 시작
+## 실행 방법
+
+미리 설치할 것: [Git](https://git-scm.com), [Python 3.10 이상](https://www.python.org/downloads/), [Node.js 20 이상](https://nodejs.org).
+아래 명령을 터미널에 **위에서부터 한 줄씩 차례로** 입력하면 됩니다.
+
+### macOS / Linux
 
 ```bash
-# 1) Python: 계산 검증층 + 서버
-python -m venv .venv && source .venv/bin/activate
+# 1. 코드 받기 (처음 한 번)
+git clone https://github.com/hyun73717/muethion.git
+cd muethion
+
+# 2. Python 가상 환경 만들고 켜기 (처음 한 번 만들고, 새 터미널을 열 때마다 두 번째 줄만 다시)
+python3 -m venv .venv
+source .venv/bin/activate
+
+# 3. 프로그램 설치 (처음 한 번, 코드를 새로 받은 뒤에도 한 번)
 pip install -e '.[dev]'
-pytest
 
-# 2) 웹 화면 빌드 (Node 20+)
-cd web && npm install && npm run build && cd ..
+# 4. 웹 화면 빌드 (처음 한 번, 코드를 새로 받은 뒤에도 한 번)
+cd web
+npm install
+npm run build
+cd ..
 
-# 3) 실행 → http://127.0.0.1:8000
-ant auth login   # 또는 ANTHROPIC_API_KEY 설정
+# 5. OpenAI API 키 설정 (새 터미널을 열 때마다). 키는 https://platform.openai.com/api-keys 에서 만든다
+export OPENAI_API_KEY="sk-...여기에-내-키..."
+
+# 6. 서버 실행 → 브라우저에서 http://127.0.0.1:8000 열기 (끌 때는 Ctrl+C)
 muethion-server
 ```
 
-- API 없이 화면만 둘러보기: `MUETHION_FAKE_LLM=1 muethion-server` (튜터 대신 고정 답변, 시각화·슬라이더는 그대로 동작)
-- 화면을 고치며 개발: 서버를 띄운 채 `cd web && npm run dev` (5173 포트, /api는 8000으로 전달)
-- 웹 검색으로 배경 정보 채우기: `MUETHION_WEB_SEARCH=1`
-- 터미널만으로: `muethion --case shinra-tensei --level 고등`, API 없이 기준 풀이 점검: `muethion --reference cannon`
-- 시뮬레이션(Rust)을 고친 뒤: `rustup target add wasm32-unknown-unknown` 한 번, 이후 `cd web && npm run build:wasm`
+### Windows (PowerShell)
+
+```powershell
+git clone https://github.com/hyun73717/muethion.git
+cd muethion
+python -m venv .venv
+.venv\Scripts\Activate.ps1
+pip install -e ".[dev]"
+cd web
+npm install
+npm run build
+cd ..
+$env:OPENAI_API_KEY = "sk-...여기에-내-키..."
+muethion-server
+```
+
+`Activate.ps1` 실행이 막히면 먼저 `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` 를 한 번 실행하세요.
+
+### 자주 쓰는 설정
+
+| 하고 싶은 것 | 방법 (서버 실행 전에 설정) |
+|---|---|
+| GPT 모델 바꾸기 | `export MUETHION_OPENAI_MODEL=모델이름` (기본 `gpt-5.5`) |
+| Claude로 바꾸기 | `export MUETHION_LLM=claude` 그리고 `ant auth login` 또는 `export ANTHROPIC_API_KEY=...` |
+| API 키 없이 화면만 보기 | `export MUETHION_FAKE_LLM=1` (튜터는 고정 답변, 시각화·슬라이더는 그대로 동작) |
+| 다른 포트로 띄우기 | `export PORT=8080` |
+
+Windows PowerShell에서는 `export 이름=값` 대신 `$env:이름 = "값"` 으로 씁니다.
+
+### 그 밖의 명령
+
+- 테스트: `pytest` (API 키 불필요)
+- 터미널에서만 대화: `muethion --case shinra-tensei --level 고등` (`--provider claude` 로 Claude 사용)
+- API 없이 사례의 기준 풀이 확인: `muethion --reference cannon`
+- 화면을 고치며 개발: 서버를 띄운 채 다른 터미널에서 `cd web && npm run dev` (http://localhost:5173)
+- 시뮬레이션(Rust)을 고친 뒤: [Rust](https://rustup.rs) 설치, `rustup target add wasm32-unknown-unknown` 한 번, 이후 `cd web && npm run build:wasm && npm run build`
 
 ## 화면
 
@@ -41,7 +88,7 @@ muethion-server
 ```
 웹 화면 (TypeScript, React)           web/src
   │  채팅·슬라이더 ──HTTP──▶ 서버 (FastAPI)         src/muethion/server.py
-  │                           ├─ LLM 대화층 (Claude + 지침)   tutor.py, prompts/tutor_ko.md
+  │                           ├─ LLM 대화층 (GPT 또는 Claude + 지침)   llm.py, prompts/tutor_ko.md
   │                           └─ 계산 검증층 (SymPy + Pint)   tools.py, session.py, calc.py
   │  ◀── 검증된 숫자(SI) ──┘
   ├─ 시뮬레이션층 (Rust → WebAssembly)   sim/  → web/public/sim.wasm
@@ -55,6 +102,8 @@ muethion-server
 | `src/muethion/calc.py` | 단위가 붙은 수식 계산, 차원 검사, 사용자 답 비교(정답은 숨기고 큼/작음·실수 패턴만 반환) |
 | `src/muethion/session.py` | 장면 상태. 추정값과 계산 결과를 수식째 저장해 값 하나를 바꾸면 전체가 다시 계산됨 |
 | `src/muethion/tools.py` | LLM이 호출하는 도구 7개(기록·계산·답 확인·공식·개념 경로·개념 표시·상태) |
+| `src/muethion/llm.py` | LLM 공급자 선택(`MUETHION_LLM`: openai 기본, claude) |
+| `src/muethion/tutor_openai.py` | GPT 도구 호출 루프(Chat Completions 함수 호출) |
 | `src/muethion/tutor.py` | Claude 도구 호출 루프. 모델 `claude-opus-5-5`, 거절 시 서버 측 대체 모델 사용 |
 | `src/muethion/server.py` | HTTP API: 사례, 세션, 대화, 입력 변경(슬라이더), 예시값, 개념 경로, 저장 |
 | `sim/src/sims.rs` | 포물선(공기 저항 선택), 수직 상승(항력), 구덩이 파편. 의존성 없는 Rust, wasm 함수로 내보냄 |
@@ -82,7 +131,7 @@ muethion-server
 - [x] 0단계: 지침, 계산 검증층, 신라천정 사례, CLI
 - [x] 1단계: 웹 채팅 화면 + 계산 검증 서버, 사례 4개, 개념 지도 초안 (사례 4개의 모든 숫자가 계산 도구 검증 통과)
 - [x] 2단계: Three.js 시각화(대포·아이언맨·신라천정 단순화·에이스), 슬라이더로 다시 계산·재생
-- [ ] 실제 Claude로 사례를 끝까지 풀어 보며 지침 다듬기 (0단계 완료 기준 확인)
+- [ ] 실제 GPT/Claude로 사례를 끝까지 풀어 보며 지침 다듬기 (0단계 완료 기준 확인)
 - [ ] 3단계: 수식 키패드 · 4단계: 손글씨 · 이후: 서비스화
 
 ## 추가 아이디어 (계획서에 없던 것)
