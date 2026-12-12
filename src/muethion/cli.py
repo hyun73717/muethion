@@ -13,8 +13,10 @@ from datetime import datetime
 from pathlib import Path
 
 from . import calc, data
+from .reference import apply_reference, check_reference
 from .session import Scene
-from .tutor import DEFAULT_MODEL, LEVELS, Tutor
+from .llm import PROVIDERS, credential_help, make_client, make_tutor, provider_from_env
+from .tutor import LEVELS
 
 HELP = """명령어
   /값            지금까지의 추정값과 계산 결과 보기
@@ -43,14 +45,18 @@ def run_reference(case_id: str) -> int:
     case = data.load_case(case_id)
     ref = case["reference_solution"]
     scene = Scene(case_id=case_id)
+    apply_reference(scene, case)
     print(f"# {case['title']} — 기준 풀이 ({ref.get('note', '')})\n")
-    for i in ref["inputs"]:
-        scene.set_input(i["name"], i["value"], i.get("label", ""), i.get("rationale", ""))
-        print(f"  가정  {i['name']} = {i['value']}   ({i.get('rationale', '')})")
-    for st in ref["steps"]:
-        out = scene.calculate(st["expression"], st.get("unit"), st["store_as"])
-        print(f"  계산  {st['store_as']} = {st['expression']}  →  {out['display']}")
-    return 0
+    for i in scene.inputs.values():
+        print(f"  가정  {i.name} = {i.value}   ({i.rationale})")
+    for d in scene.derived.values():
+        print(f"  계산  {d.name} = {d.expression}  →  {d.display}")
+    checks = check_reference(case)
+    bad = [c for c in checks if not c["ok"]]
+    print(f"\n  손 계산 검증: {len(checks) - len(bad)}/{len(checks)} 통과")
+    for c in bad:
+        print(f"   ! {c['name']}: 기대 {c['expected']} {c['unit']}, 계산 {c['got']:.6g}")
+    return 1 if bad else 0
 
 
 def save_scene(scene: Scene) -> Path:
@@ -59,12 +65,13 @@ def save_scene(scene: Scene) -> Path:
 
 
 def main(argv: list[str] | None = None) -> int:
-    p = argparse.ArgumentParser(prog="muethion", description="궁금증을 수학으로 — 0단계 지침 실험")
+    p = argparse.ArgumentParser(prog="muethion", description="궁금증을 수학으로 — 터미널 튜터")
     p.add_argument("--case", help="예시 사례 id (예: shinra-tensei). 없으면 자유 질문으로 시작")
     p.add_argument("--level", default="고등", choices=LEVELS)
-    p.add_argument("--model", default=DEFAULT_MODEL)
-    p.add_argument("--effort", default="medium", choices=["low", "medium", "high", "xhigh", "max"])
-    p.add_argument("--web", action="store_true", help="웹 검색으로 배경 정보를 채우게 한다")
+    p.add_argument("--provider", choices=PROVIDERS, default=None, help="LLM 공급자 (기본: MUETHION_LLM 환경 변수, 없으면 openai)")
+    p.add_argument("--model", default=None, help="모델 이름 (기본: openai는 gpt-5.5, claude는 claude-opus-5-5)")
+    p.add_argument("--effort", default="medium", choices=["low", "medium", "high", "xhigh", "max"], help="claude 전용")
+    p.add_argument("--web", action="store_true", help="claude 전용: 웹 검색으로 배경 정보를 채우게 한다")
     p.add_argument("--resume", type=Path, help="저장한 세션 JSON에서 이어 하기(값만 복원)")
     p.add_argument("--reference", metavar="CASE", help="API 없이 사례의 기준 풀이만 계산해 출력")
     p.add_argument("--list", action="store_true", help="예시 사례 목록")
@@ -77,7 +84,12 @@ def main(argv: list[str] | None = None) -> int:
     if args.reference:
         return run_reference(args.reference)
 
-    import anthropic  # API가 필요할 때만 불러온다
+    provider = args.provider or provider_from_env()
+    try:
+        client = make_client(provider)
+    except Exception as exc:
+        print(f"  ! {provider} 에 연결할 수 없습니다: {exc}. {credential_help(provider)}")
+        return 1
 
     case = data.load_case(args.case) if args.case else None
     scene = Scene.from_json(args.resume.read_text(encoding="utf-8")) if args.resume else Scene()
@@ -89,7 +101,8 @@ def main(argv: list[str] | None = None) -> int:
         if name in ("calculate", "record_value", "check_answer"):
             print(f"  {mark} [{name}] {inp.get('expression') or inp.get('name') or ''} → {out[:160]}")
 
-    tutor = Tutor(anthropic.Anthropic(), scene, case, args.model, args.effort, args.web, on_tool)
+    extra = {"effort": args.effort, "web_search": args.web} if provider == "claude" else {}
+    tutor = make_tutor(provider, client, scene, case, model=args.model, on_tool=on_tool, **extra)
     print(f"궁금증을 수학으로 — {case['title'] if case else '자유 질문'} / 수준: {args.level}")
     print("'/도움' 으로 명령어를 볼 수 있습니다.\n")
 
@@ -135,16 +148,16 @@ def main(argv: list[str] | None = None) -> int:
             else:
                 print("  알 수 없는 명령입니다. /도움 을 입력해 보세요.")
                 continue
+        before = len(tutor.messages)
         try:
             result = tutor.send(line, images)
-        except anthropic.AuthenticationError:
-            print("  ! API 인증에 실패했습니다. `ant auth login` 으로 로그인하거나 ANTHROPIC_API_KEY 를 설정하세요.")
-            return 1
-        except anthropic.APIConnectionError as exc:
-            print(f"  ! API에 연결하지 못했습니다: {exc}")
-            continue
-        except anthropic.APIStatusError as exc:
-            print(f"  ! API 오류({exc.status_code}): {exc.message}")
+        except Exception as exc:  # 공급자마다 예외 종류가 달라 메시지로 알려 준다
+            status = getattr(exc, "status_code", None)
+            if status == 401:
+                print(f"  ! API 인증에 실패했습니다. {credential_help(provider)}")
+                return 1
+            print(f"  ! LLM 요청 실패{f'({status})' if status else ''}: {exc}")
+            del tutor.messages[before:]  # 실패한 턴은 기록에서 뺀다
             continue
         print(f"\n튜터> {result.text}\n")
 

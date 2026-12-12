@@ -3,7 +3,10 @@
 # - reference_objects: 크기를 추정할 때 자로 삼을 수 있는 것
 # - targets: 이 장면에서 구할 수 있는 것. levels는 어느 수준까지 다룰지
 # - tutor_notes: AI만 보는 풀이 방향(답이 아니라 순서). 사용자에게 그대로 읽어 주지 않는다
+# - variables: 권장 변수 이름(AI가 이 이름으로 기록해야 시각화·슬라이더와 연결된다)
+# - visual: 시각화 종류와 시뮬레이션 입력 ↔ 변수 이름 연결, sliders: 슬라이더로 바꿀 입력값
 # - reference_solution: 자체 점검용 예시 추정과 계산 순서. 정답이 아니라 "한 가지 그럴듯한 풀이"다
+#   checks: 손으로 따로 계산한 값. 테스트가 계산 도구 결과와 비교한다(1단계 완료 기준)
 id: shinra-tensei
 title: 신라천정으로 나뭇잎 마을 파괴
 source: {kind: fiction, work: 나루토}
@@ -33,6 +36,30 @@ tutor_notes:
   - 흙과 건물 잔해를 합친 평균 밀도를 근거와 함께 추정하게 한다(물 1 t/m³ 와 비교).
   - 에너지는 두 단계로 나눈다. 구덩이 밖으로 들어 올리는 위치에너지, 그리고 멀리 날려 보내는 운동에너지.
   - 마지막에 TNT 톤으로 바꿔 감을 잡게 한다.
+variables:
+  - {name: H_bldg, label: 남은 건물 높이}
+  - {name: n_bldg, label: 지름이 건물 높이의 몇 배인지}
+  - {name: D, label: 구덩이 지름}
+  - {name: a, label: 구덩이 반지름}
+  - {name: A, label: 입구 넓이}
+  - {name: h, label: 구덩이 깊이}
+  - {name: V, label: 파인 부피}
+  - {name: rho, label: 흙과 잔해 평균 밀도}
+  - {name: M, label: 날아간 질량}
+  - {name: R_throw, label: 파편이 날아간 거리}
+  - {name: E_lift, label: 들어 올리는 에너지}
+  - {name: E_throw, label: 날려 보내는 에너지}
+  - {name: E_total, label: 전체 에너지}
+  - {name: E_tnt, label: TNT 환산}
+visual:
+  kind: crater
+  bind: {radius: a, depth: h, throw: R_throw}
+  show: [D, V, M, E_tnt]
+sliders:
+  - {name: n_bldg, min: 10, max: 100, step: 5, unit: ""}
+  - {name: h, min: 10, max: 150, step: 5, unit: m}
+  - {name: R_throw, min: 100, max: 2000, step: 50, unit: m}
+  - {name: rho, min: 1.0, max: 2.5, step: 0.1, unit: t/m^3}
 reference_solution:
   note: 예시 추정이다. 사용자의 추정이 달라도 근거가 타당하면 맞는 풀이다.
   inputs:
@@ -51,3 +78,8 @@ reference_solution:
     - {store_as: E_throw, expression: "M * g * R_throw / 2", unit: J}
     - {store_as: E_total, expression: "E_lift + E_throw", unit: J}
     - {store_as: E_tnt, expression: "E_total", unit: ktTNT}
+  checks:
+    - {name: D, value: 500, unit: m}
+    - {name: V, value: 4.9742e6, unit: "m^3"}
+    - {name: M, value: 8.9535e9, unit: kg}
+    - {name: E_tnt, value: 5.7713, unit: ktTNT}

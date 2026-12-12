@@ -61,5 +61,6 @@ def test_system_prompt_hides_reference_numbers_and_filters_targets_by_level():
     case = data.load_case("shinra-tensei")
     elem = build_system_prompt(case, "초등")
     assert "구덩이 지름" in elem and "날려 보내는 데 필요한 에너지" not in elem
-    assert "R_throw" not in elem and "1.8 t/m^3" not in elem
+    assert "R_throw(" in elem  # 권장 변수 이름은 주되
+    assert "1.8 t/m^3" not in elem and "500 m" not in elem  # 기준 풀이 숫자는 주지 않는다
     assert "날려 보내는 데 필요한 에너지" in build_system_prompt(case, "고등")

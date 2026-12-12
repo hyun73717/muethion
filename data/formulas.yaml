@@ -52,3 +52,54 @@ formulas:
     variables: {E: 에너지}
     concept: energy_comparison
     note: 계산 도구에 unit을 "tTNT" 또는 "ktTNT" 로 주면 TNT 톤으로 환산된다.
+  - id: velocity_components
+    name: 속력을 수평·수직으로 나누기
+    expression: v0 * cos(theta)
+    variables: {v0: 처음 속력, theta: 각도}
+    concept: trig_ratio
+    note: 수직 성분은 v0 * sin(theta)
+  - id: flight_time
+    name: 평지에서 비행 시간
+    expression: 2 * v0 * sin(theta) / g
+    variables: {v0: 처음 속력, theta: 발사 각도}
+    concept: projectile_motion
+  - id: max_height
+    name: 최고 높이
+    expression: (v0 * sin(theta))^2 / (2 * g)
+    variables: {v0: 처음 속력, theta: 발사 각도}
+    concept: quadratic_function
+  - id: aim_angle
+    name: 거리 D를 맞히는 낮은 각도
+    expression: asin(g * D / v0^2) / 2
+    variables: {D: 목표 거리, v0: 처음 속력}
+    concept: projectile_motion
+  - id: weight
+    name: 무게
+    expression: m * g
+    variables: {m: 질량}
+    concept: force_weight
+  - id: newton_second_law
+    name: 위로 가속하는 데 필요한 힘
+    expression: m * (g + a)
+    variables: {m: 질량, a: 위로 가속도}
+    concept: newtons_second_law
+  - id: drag_force
+    name: 공기 저항
+    expression: rho * Cd * A * v^2 / 2
+    variables: {rho: 공기 밀도, Cd: 항력 계수, A: 정면 넓이, v: 속력}
+    concept: air_drag
+  - id: power_force_speed
+    name: 출력 = 힘 × 속력
+    expression: F * v
+    variables: {F: 힘, v: 속력}
+    concept: power
+  - id: shell_volume
+    name: 얇은 껍데기 부피(겉넓이 × 두께)
+    expression: A * t
+    variables: {A: 겉넓이, t: 두께}
+    concept: solid_volume
+  - id: sensible_heat
+    name: 데우는 데 드는 열
+    expression: m * c * dT
+    variables: {m: 질량, c: 비열, dT: 온도 차}
+    concept: heat_energy

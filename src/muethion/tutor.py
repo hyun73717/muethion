@@ -30,12 +30,14 @@ def build_system_prompt(case: dict | None, level: str) -> str:
             f"- {r['name']}: 보통 {r['typical']} ({r['rationale']})" for r in case.get("reference_objects", [])
         )
         notes = "\n".join(f"- {n}" for n in case.get("tutor_notes", []))
+        names = ", ".join(f"{v['name']}({v['label']})" for v in case.get("variables", []))
         parts.append(
             f"# 오늘의 사례: {case['title']}\n\n"
             f"장면: {case['scene'].strip()}\n\n"
             f"자로 삼을 수 있는 것:\n{refs}\n\n"
             f"이 수준에서 다룰 계산 항목: {', '.join(targets)}\n\n"
-            f"풀이 방향(당신만 보는 메모, 사용자에게 그대로 읽어 주지 않는다):\n{notes}"
+            f"풀이 방향(당신만 보는 메모, 사용자에게 그대로 읽어 주지 않는다):\n{notes}\n\n"
+            f"권장 변수 이름(화면의 시각화와 슬라이더가 이 이름으로 연결되므로 가능한 한 그대로 쓴다): {names}"
         )
     return "\n\n".join(parts)
 
@@ -99,8 +101,9 @@ class Tutor:
             fallbacks="default",
         )
 
-    def send(self, text: str, images: list[Path] | None = None) -> TurnResult:
-        content: list[dict] = [image_block(p) for p in images or []]
+    def send(self, text: str, images: list[Path | dict] | None = None) -> TurnResult:
+        """images: 파일 경로 또는 이미 만든 image 블록(dict)."""
+        content: list[dict] = [p if isinstance(p, dict) else image_block(p) for p in images or []]
         content.append({"type": "text", "text": text})
         self.messages.append({"role": "user", "content": content})
         calls: list[dict] = []

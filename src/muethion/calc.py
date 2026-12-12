@@ -117,20 +117,21 @@ class CalcResult:
         return {
             "expression": self.expression,
             "value": float(shown.magnitude),
-            "unit": f"{shown.units:~P}" if not shown.dimensionless else "",
-            "display": format_quantity(shown),
+            "unit": f"{shown.units:~P}" if (unit or not shown.dimensionless) else "",
+            "display": format_quantity(shown, show_unit=bool(unit)),
             "si_value": float(si.magnitude),
             "si_unit": f"{si.units:~P}" if not si.dimensionless else "",
         }
 
 
-def format_quantity(q: pint.Quantity, sig: int = 4) -> str:
+def format_quantity(q: pint.Quantity, sig: int = 4, show_unit: bool = False) -> str:
     mag = float(q.magnitude)
     if mag == 0 or (1e-3 <= abs(mag) < 1e6):
         num = f"{mag:.{sig}g}"
     else:
         num = f"{mag:.{sig - 1}e}"
-    unit = "" if q.dimensionless else f" {q.units:~P}"
+    has_unit = show_unit or not q.dimensionless
+    unit = f" {q.units:~P}" if has_unit and str(q.units) != "dimensionless" else ""
     return num + unit
 
 

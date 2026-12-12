@@ -1,0 +1,16 @@
+[package]
+name = "muethion-sim"
+version = "0.1.0"
+edition = "2021"
+description = "궁금증을 수학으로 시뮬레이션층: 계산 검증층의 숫자를 받아 프레임 데이터를 만든다"
+publish = false
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+
+[profile.release]
+opt-level = "s"
+lto = true
+panic = "abort"
