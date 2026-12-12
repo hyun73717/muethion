@@ -128,6 +128,14 @@ class Scene:
             d.display = display
         return changes
 
+    def values_si(self) -> dict:
+        """화면(시각화·시뮬레이션)용: 모든 값을 SI 단위 숫자로. 화면은 이 숫자만 따른다."""
+        out = {}
+        for name, q in self.variables().items():
+            si = q.to_base_units()
+            out[name] = {"si": float(si.magnitude), "unit": "" if si.dimensionless else f"{si.units:~P}"}
+        return out
+
     def summary(self) -> dict:
         return {
             "inputs": [

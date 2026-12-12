@@ -101,8 +101,9 @@ class Tutor:
             fallbacks="default",
         )
 
-    def send(self, text: str, images: list[Path] | None = None) -> TurnResult:
-        content: list[dict] = [image_block(p) for p in images or []]
+    def send(self, text: str, images: list[Path | dict] | None = None) -> TurnResult:
+        """images: 파일 경로 또는 이미 만든 image 블록(dict)."""
+        content: list[dict] = [p if isinstance(p, dict) else image_block(p) for p in images or []]
         content.append({"type": "text", "text": text})
         self.messages.append({"role": "user", "content": content})
         calls: list[dict] = []

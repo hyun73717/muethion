@@ -64,7 +64,7 @@ concepts:
     curriculum: {kr: 중3}
   - id: projectile_motion
     name: {ko: 포물선 운동, en: Projectile motion}
-    prereqs: [kinetic_energy, trig_ratio, quadratic_function, velocity_acceleration]
+    prereqs: [trig_ratio, quadratic_function, velocity_acceleration]
     curriculum: {kr: 고(물리학)}
   - id: energy_comparison
     name: {ko: 에너지 크기 비교(TNT 환산), en: Comparing energies}

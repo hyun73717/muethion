@@ -27,6 +27,8 @@ variables:
   - {name: v0, label: 포구 속력}
   - {name: theta, label: 발사 각도}
   - {name: D_target, label: 목표까지 거리}
+  - {name: vx, label: 수평 속력}
+  - {name: vy, label: 처음 수직 속력}
   - {name: T_flight, label: 비행 시간}
   - {name: R, label: 날아가는 거리}
   - {name: H_max, label: 최고 높이}

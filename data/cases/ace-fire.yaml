@@ -30,6 +30,8 @@ variables:
   - {name: c_wood, label: 나무 비열}
   - {name: dT, label: 올려야 하는 온도}
   - {name: n_ships, label: 배 수}
+  - {name: Q_ship, label: 한 척을 데우는 열}
+  - {name: Q_kWh, label: 필요한 열(kWh)}
   - {name: Q_total, label: 필요한 열}
   - {name: e_gasoline, label: 휘발유 1 L의 에너지}
   - {name: L_gasoline, label: 같은 열을 내는 휘발유 양}
